@@ -6,49 +6,49 @@ const HTML = `<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Strangr</title>
 <meta name="description" content="Strangr — drop into a room with strangers. No sign-up.">
-<meta name="theme-color" content="#101018">
+<meta name="theme-color" content="#fafafa">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%237c5cff'/%3E%3Crect x='4' y='6' width='2' height='2' fill='white'/%3E%3Crect x='10' y='6' width='2' height='2' fill='white'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box;margin:0}html,body{height:100%}
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#101018;color:#f2f1fa;display:flex;flex-direction:column}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fafafa;color:#17171c;display:flex;flex-direction:column}
 button{font:inherit;cursor:pointer}input,select{font:inherit}
-header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #26263a}
-.logo{width:32px;height:32px;border-radius:9px;background:#7c5cff;display:grid;place-items:center;font-weight:800}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #e7e7ec}
+.logo{width:32px;height:32px;border-radius:9px;background:#7c5cff;color:#fff;display:grid;place-items:center;font-weight:800}
 h1{font-size:20px;letter-spacing:.2px}.sp{flex:1}
-.pill{font-size:12px;color:#b9b7d6;border:1px solid #33334f;border-radius:99px;padding:5px 10px;white-space:nowrap}
+.pill{font-size:12px;color:#6b6b78;border:1px solid #e0e0e8;border-radius:99px;padding:5px 10px;white-space:nowrap}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#43d17c;margin-right:6px}
 main{flex:1;min-height:0;display:flex;flex-direction:column;max-width:760px;width:100%;margin:0 auto}
 .screen{flex:1;min-height:0;display:flex;flex-direction:column;padding:18px 16px;overflow:auto}
 .hidden{display:none!important}
-.hero{font-size:34px;line-height:1.12;font-weight:800;margin:14px 0 8px}.hero em{color:#a78bff;font-style:normal}
-.sub{color:#b9b7d6;margin-bottom:22px}
-.me{display:flex;align-items:center;gap:12px;background:#191928;border:1px solid #2b2b44;border-radius:16px;padding:12px;margin-bottom:18px}
-.me b{font-size:17px}.me small{color:#b9b7d6;display:block}
-.ghost{background:none;border:1px solid #3a3a58;color:#f2f1fa;border-radius:10px;padding:8px 12px}
+.hero{font-size:34px;line-height:1.12;font-weight:800;margin:14px 0 8px}.hero em{color:#7c5cff;font-style:normal}
+.sub{color:#6b6b78;margin-bottom:22px}
+.me{display:flex;align-items:center;gap:12px;background:#ffffff;border:1px solid #e4e4ea;border-radius:16px;padding:12px;margin-bottom:18px}
+.me b{font-size:17px}.me small{color:#6b6b78;display:block}
+.ghost{background:none;border:1px solid #d8d8e2;color:#17171c;border-radius:10px;padding:8px 12px}
 .modes{display:grid;gap:10px;margin-bottom:18px}
-.mode{text-align:left;background:#191928;border:1.5px solid #2b2b44;color:#f2f1fa;border-radius:16px;padding:14px}
-.mode b{font-size:17px}.mode span{display:block;color:#b9b7d6;font-size:13px;margin-top:3px}
-.mode.sel{border-color:#7c5cff;background:#211b3d}
-label{font-size:12px;color:#b9b7d6;text-transform:uppercase;letter-spacing:.08em;display:block;margin:0 0 8px}
-select{width:100%;background:#191928;color:#f2f1fa;border:1px solid #2b2b44;border-radius:12px;padding:12px;margin-bottom:18px}
+.mode{text-align:left;background:#ffffff;border:1.5px solid #e4e4ea;color:#17171c;border-radius:16px;padding:14px}
+.mode b{font-size:17px}.mode span{display:block;color:#6b6b78;font-size:13px;margin-top:3px}
+.mode.sel{border-color:#7c5cff;background:#f1ecff}
+label{font-size:12px;color:#6b6b78;text-transform:uppercase;letter-spacing:.08em;display:block;margin:0 0 8px}
+select{width:100%;background:#ffffff;color:#17171c;border:1px solid #e4e4ea;border-radius:12px;padding:12px;margin-bottom:18px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
-.chip{background:#191928;border:1px solid #33334f;color:#d9d7f2;border-radius:99px;padding:8px 13px}
+.chip{background:#ffffff;border:1px solid #e0e0e8;color:#3d3d48;border-radius:99px;padding:8px 13px}
 .chip.sel{background:#7c5cff;border-color:#7c5cff;color:#fff}
 .go{background:#7c5cff;color:#fff;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:700;width:100%}
 .go:disabled{opacity:.5}
-.roombar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid #26263a;flex-wrap:wrap}
-.members{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid #26263a}
-.member{display:flex;align-items:center;gap:7px;background:#191928;border:1px solid #2b2b44;border-radius:99px;padding:4px 11px 4px 4px;font-size:13px;color:#f2f1fa}
+.roombar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid #e7e7ec;flex-wrap:wrap}
+.members{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid #e7e7ec}
+.member{display:flex;align-items:center;gap:7px;background:#ffffff;border:1px solid #e4e4ea;border-radius:99px;padding:4px 11px 4px 4px;font-size:13px;color:#17171c}
 .member.muted{opacity:.4;text-decoration:line-through}
 #msgs{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
-.sys{align-self:center;color:#8f8db3;font-size:12.5px;text-align:center}
-.msg{max-width:82%;background:#1d1d30;border-radius:16px 16px 16px 5px;padding:9px 12px;align-self:flex-start;word-break:break-word}
+.sys{align-self:center;color:#8a8a96;font-size:12.5px;text-align:center}
+.msg{max-width:82%;background:#f0f0f4;border-radius:16px 16px 16px 5px;padding:9px 12px;align-self:flex-start;word-break:break-word}
 .msg.mine{align-self:flex-end;background:#7c5cff;color:#fff;border-radius:16px 16px 5px 16px}
-.msg .who{font-size:11.5px;color:#a78bff;margin-bottom:2px;display:flex;gap:6px;align-items:center}
-.msg.mine .who{color:#e2d9ff}
-#typing{min-height:20px;padding:0 16px;color:#8f8db3;font-size:13px}
-.composer{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #26263a}
-.composer input{flex:1;background:#191928;border:1px solid #2b2b44;color:#f2f1fa;border-radius:14px;padding:13px;min-width:0}
+.msg .who{font-size:11.5px;color:#7c5cff;margin-bottom:2px;display:flex;gap:6px;align-items:center}
+.msg.mine .who{color:#e6deff}
+#typing{min-height:20px;padding:0 16px;color:#8a8a96;font-size:13px}
+.composer{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #e7e7ec}
+.composer input{flex:1;background:#ffffff;border:1px solid #e4e4ea;color:#17171c;border-radius:14px;padding:13px;min-width:0}
 .send{background:#7c5cff;color:#fff;border:0;border-radius:14px;padding:0 18px;font-weight:700}
 .small{padding:8px 12px;border-radius:10px}
 </style></head><body>
@@ -88,7 +88,7 @@ let nick=rnd(ADJ)+"-"+rnd(NOUN),seed=Math.random().toString(36).slice(2,10);
 function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function avatar(seed,size){let h=hash(seed);const next=()=>{h=Math.imul(h^h>>>15,2246822519);h^=h>>>13;return h>>>0};
  const hue=next()%360;let cells="";for(let y=0;y<5;y++)for(let x=0;x<3;x++){if(next()%100<48){cells+='<rect x="'+x+'" y="'+y+'" width="1" height="1"/>';if(x<2)cells+='<rect x="'+(4-x)+'" y="'+y+'" width="1" height="1"/>'}}
- return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 5 5" style="border-radius:8px;background:#26263a" fill="hsl('+hue+',80%,65%)">'+cells+'</svg>'}
+ return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 5 5" style="border-radius:8px;background:#e7e7ec" fill="hsl('+hue+',80%,65%)">'+cells+'</svg>'}
 function flag(cc){if(!cc||cc.length!==2)return "";return String.fromCodePoint(...[...cc.toUpperCase()].map(c=>127397+c.charCodeAt(0)))}
 function showMe(){$("myAvatar").innerHTML=avatar(seed,46);$("myNick").textContent=nick;$("myCountry").textContent=myCC?flag(myCC)+" "+myCC:""}
 $("reroll").onclick=()=>{nick=rnd(ADJ)+"-"+rnd(NOUN);seed=Math.random().toString(36).slice(2,10);showMe()};
@@ -96,7 +96,7 @@ $("modes").onclick=e=>{const b=e.target.closest(".mode");if(!b)return;mode=b.dat
 for(const v of VIBES){const b=document.createElement("button");b.className="chip";b.textContent=v;b.onclick=()=>{if(tags.has(v)){tags.delete(v);b.classList.remove("sel")}else if(tags.size<3){tags.add(v);b.classList.add("sel")}};$("vibes").appendChild(b)}
 showMe();
 let ws;
-function connect(){ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");
+function connect(){ws=new WebSocket(location.host.endsWith(".pages.dev")?"wss://strangr.saurabhh.workers.dev/ws":(location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");
  ws.onmessage=e=>onMsg(JSON.parse(e.data));
  ws.onclose=()=>{$("stats").textContent="reconnecting";setTimeout(connect,1500)};
  ws.onopen=()=>{}};
@@ -258,7 +258,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/ws") {
-      const cc = (request.cf && request.cf.country) || "";
+      const cc = request.headers.get("x-strangr-cc") || (request.cf && request.cf.country) || "";
       const id = env.ROOMS.idFromName("global");
       const stub = env.ROOMS.get(id);
       const headers = new Headers(request.headers);

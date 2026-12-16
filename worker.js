@@ -23,9 +23,6 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;max-width:760px;widt
 .hidden{display:none!important}
 .hero{font-size:34px;line-height:1.12;font-weight:800;margin:14px 0 8px}.hero em{color:#7c5cff;font-style:normal}
 .sub{color:#6b6b78;margin-bottom:14px}
-.pals{display:flex;gap:8px;margin:0 0 20px}
-.pals span{display:block;animation:bob 2.6s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 .me{display:flex;align-items:center;gap:12px;background:#ffffff;border:1px solid #e4e4ea;border-radius:16px;padding:12px;margin-bottom:18px}
 .me b{font-size:17px}.me small{color:#6b6b78;display:block}
 .ghost{background:none;border:1px solid #d8d8e2;color:#17171c;border-radius:10px;padding:8px 12px}
@@ -57,7 +54,6 @@ label{font-size:12px;color:#6b6b78;text-transform:uppercase;letter-spacing:.08em
 <section id="lobby" class="screen">
   <div class="hero">Strangers in.<br><em>Names out.</em></div>
   <p class="sub">Anonymous text chat. Nothing is saved.</p>
-  <div class="pals" id="pals" aria-hidden="true"></div>
   <div class="me"><span id="myAvatar"></span><div style="flex:1"><b id="myNick"></b><small id="myCountry"></small></div><button class="ghost" id="reroll">New look</button></div>
   <div class="modes" id="modes">
     <button class="mode sel" data-mode="crowd"><b>Crowd</b><span>One room, up to 10 strangers</span></button>
@@ -105,7 +101,6 @@ function showMe(){$("myAvatar").innerHTML=avatar(seed,46);$("myNick").textConten
 $("reroll").onclick=()=>{nick=rnd(ADJ)+"-"+rnd(NOUN);seed=Math.random().toString(36).slice(2,10);showMe()};
 $("modes").onclick=e=>{const b=e.target.closest(".mode");if(!b)return;mode=b.dataset.mode;document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("sel",x===b))};
 showMe();
-$("pals").innerHTML=["momo","piku","tara","bholu","nila"].map((s,i)=>'<span style="animation-delay:'+(i*0.35)+'s">'+avatar(s,42)+'</span>').join("");
 let ws;
 function connect(){ws=new WebSocket(location.host.endsWith(".pages.dev")?"wss://strangr.saurabhh.workers.dev/ws":(location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");
  ws.onmessage=e=>onMsg(JSON.parse(e.data));

@@ -1,0 +1,272 @@
+// Strangr — anonymous stranger text chat. No signup, no message storage.
+// Single Worker: serves the page, /ws goes to one Durable Object holding rooms in memory.
+
+const HTML = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Strangr</title>
+<meta name="description" content="Strangr — drop into a room with strangers. No sign-up.">
+<meta name="theme-color" content="#101018">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%237c5cff'/%3E%3Crect x='4' y='6' width='2' height='2' fill='white'/%3E%3Crect x='10' y='6' width='2' height='2' fill='white'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#101018;color:#f2f1fa;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer}input,select{font:inherit}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #26263a}
+.logo{width:32px;height:32px;border-radius:9px;background:#7c5cff;display:grid;place-items:center;font-weight:800}
+h1{font-size:20px;letter-spacing:.2px}.sp{flex:1}
+.pill{font-size:12px;color:#b9b7d6;border:1px solid #33334f;border-radius:99px;padding:5px 10px;white-space:nowrap}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#43d17c;margin-right:6px}
+main{flex:1;min-height:0;display:flex;flex-direction:column;max-width:760px;width:100%;margin:0 auto}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column;padding:18px 16px;overflow:auto}
+.hidden{display:none!important}
+.hero{font-size:34px;line-height:1.12;font-weight:800;margin:14px 0 8px}.hero em{color:#a78bff;font-style:normal}
+.sub{color:#b9b7d6;margin-bottom:22px}
+.me{display:flex;align-items:center;gap:12px;background:#191928;border:1px solid #2b2b44;border-radius:16px;padding:12px;margin-bottom:18px}
+.me b{font-size:17px}.me small{color:#b9b7d6;display:block}
+.ghost{background:none;border:1px solid #3a3a58;color:#f2f1fa;border-radius:10px;padding:8px 12px}
+.modes{display:grid;gap:10px;margin-bottom:18px}
+.mode{text-align:left;background:#191928;border:1.5px solid #2b2b44;color:#f2f1fa;border-radius:16px;padding:14px}
+.mode b{font-size:17px}.mode span{display:block;color:#b9b7d6;font-size:13px;margin-top:3px}
+.mode.sel{border-color:#7c5cff;background:#211b3d}
+label{font-size:12px;color:#b9b7d6;text-transform:uppercase;letter-spacing:.08em;display:block;margin:0 0 8px}
+select{width:100%;background:#191928;color:#f2f1fa;border:1px solid #2b2b44;border-radius:12px;padding:12px;margin-bottom:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.chip{background:#191928;border:1px solid #33334f;color:#d9d7f2;border-radius:99px;padding:8px 13px}
+.chip.sel{background:#7c5cff;border-color:#7c5cff;color:#fff}
+.go{background:#7c5cff;color:#fff;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:700;width:100%}
+.go:disabled{opacity:.5}
+.roombar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid #26263a;flex-wrap:wrap}
+.members{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid #26263a}
+.member{display:flex;align-items:center;gap:7px;background:#191928;border:1px solid #2b2b44;border-radius:99px;padding:4px 11px 4px 4px;font-size:13px;color:#f2f1fa}
+.member.muted{opacity:.4;text-decoration:line-through}
+#msgs{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.sys{align-self:center;color:#8f8db3;font-size:12.5px;text-align:center}
+.msg{max-width:82%;background:#1d1d30;border-radius:16px 16px 16px 5px;padding:9px 12px;align-self:flex-start;word-break:break-word}
+.msg.mine{align-self:flex-end;background:#7c5cff;color:#fff;border-radius:16px 16px 5px 16px}
+.msg .who{font-size:11.5px;color:#a78bff;margin-bottom:2px;display:flex;gap:6px;align-items:center}
+.msg.mine .who{color:#e2d9ff}
+#typing{min-height:20px;padding:0 16px;color:#8f8db3;font-size:13px}
+.composer{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #26263a}
+.composer input{flex:1;background:#191928;border:1px solid #2b2b44;color:#f2f1fa;border-radius:14px;padding:13px;min-width:0}
+.send{background:#7c5cff;color:#fff;border:0;border-radius:14px;padding:0 18px;font-weight:700}
+.small{padding:8px 12px;border-radius:10px}
+</style></head><body>
+<header><div class="logo">S</div><h1>Strangr</h1><div class="sp"></div><div class="pill"><span class="dot"></span><span id="stats">connecting</span></div></header>
+<main>
+<section id="lobby" class="screen">
+  <div class="hero">Strangers in.<br><em>Names out.</em></div>
+  <p class="sub">Anonymous text chat. Nothing is saved.</p>
+  <div class="me"><span id="myAvatar"></span><div style="flex:1"><b id="myNick"></b><small id="myCountry"></small></div><button class="ghost" id="reroll">New look</button></div>
+  <div class="modes" id="modes">
+    <button class="mode sel" data-mode="crowd"><b>Crowd</b><span>One room, up to 10 strangers</span></button>
+    <button class="mode" data-mode="duo"><b>1 : 1</b><span>Just you and one stranger</span></button>
+    <button class="mode" data-mode="country"><b>My country</b><span>Strangers from your country only</span></button>
+  </div>
+  <label>Language</label>
+  <select id="lang"><option value="any">Any language</option><option value="en">English</option><option value="hi">Hindi</option><option value="as">Assamese</option><option value="bn">Bengali</option></select>
+  <label>Vibes · pick up to 3</label>
+  <div class="chips" id="vibes"></div>
+  <button class="go" id="go">Drop me in</button>
+</section>
+<section id="room" class="hidden" style="flex:1;min-height:0;display:flex;flex-direction:column">
+  <div class="roombar"><b id="roomTitle">Room</b><span class="pill" id="roomCount"></span><div class="sp"></div>
+  <button class="ghost small" id="next">Next</button><button class="ghost small" id="leave">Leave</button></div>
+  <div class="members" id="members"></div>
+  <div id="msgs"></div><div id="typing"></div>
+  <form class="composer" id="composer"><input id="text" maxlength="500" placeholder="Say something" autocomplete="off"><button class="send">Send</button></form>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const ADJ=["quiet","velvet","amber","cosmic","mellow","swift","lucky","midnight","gentle","brave","curious","sleepy"];
+const NOUN=["fox","river","comet","tiger","willow","panda","falcon","lotus","orbit","maple","cobra","pebble"];
+const VIBES=["chill","funny","deep talks","music","movies","gaming","study","food","travel","sports","tech","random"];
+let mode="crowd",tags=new Set(),muted=new Set(),members=new Map(),me=null,myCC="",typingTimer=null,lastTyping=0;
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+let nick=rnd(ADJ)+"-"+rnd(NOUN),seed=Math.random().toString(36).slice(2,10);
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function avatar(seed,size){let h=hash(seed);const next=()=>{h=Math.imul(h^h>>>15,2246822519);h^=h>>>13;return h>>>0};
+ const hue=next()%360;let cells="";for(let y=0;y<5;y++)for(let x=0;x<3;x++){if(next()%100<48){cells+='<rect x="'+x+'" y="'+y+'" width="1" height="1"/>';if(x<2)cells+='<rect x="'+(4-x)+'" y="'+y+'" width="1" height="1"/>'}}
+ return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 5 5" style="border-radius:8px;background:#26263a" fill="hsl('+hue+',80%,65%)">'+cells+'</svg>'}
+function flag(cc){if(!cc||cc.length!==2)return "";return String.fromCodePoint(...[...cc.toUpperCase()].map(c=>127397+c.charCodeAt(0)))}
+function showMe(){$("myAvatar").innerHTML=avatar(seed,46);$("myNick").textContent=nick;$("myCountry").textContent=myCC?flag(myCC)+" "+myCC:""}
+$("reroll").onclick=()=>{nick=rnd(ADJ)+"-"+rnd(NOUN);seed=Math.random().toString(36).slice(2,10);showMe()};
+$("modes").onclick=e=>{const b=e.target.closest(".mode");if(!b)return;mode=b.dataset.mode;document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("sel",x===b))};
+for(const v of VIBES){const b=document.createElement("button");b.className="chip";b.textContent=v;b.onclick=()=>{if(tags.has(v)){tags.delete(v);b.classList.remove("sel")}else if(tags.size<3){tags.add(v);b.classList.add("sel")}};$("vibes").appendChild(b)}
+showMe();
+let ws;
+function connect(){ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");
+ ws.onmessage=e=>onMsg(JSON.parse(e.data));
+ ws.onclose=()=>{$("stats").textContent="reconnecting";setTimeout(connect,1500)};
+ ws.onopen=()=>{}};
+connect();setInterval(()=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:"ping"}))},25000);
+function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
+function sys(t){const d=document.createElement("div");d.className="sys";d.textContent=t;$("msgs").appendChild(d);$("msgs").scrollTop=1e9}
+function renderMembers(){$("members").innerHTML="";for(const m of members.values()){const b=document.createElement("button");
+ b.className="member"+(muted.has(m.id)?" muted":"");b.innerHTML=avatar(m.seed,24)+"<span></span>";
+ b.querySelector("span").textContent=m.nick+" "+flag(m.cc)+(m.id===me?" (you)":"");
+ b.title=m.id===me?"":"Tap to mute / unmute";
+ b.onclick=()=>{if(m.id===me)return;muted.has(m.id)?muted.delete(m.id):muted.add(m.id);renderMembers()};
+ $("members").appendChild(b)}
+ $("roomCount").textContent=members.size+" here"}
+function onMsg(m){
+ if(m.t==="hello"){me=m.id;myCC=m.cc||"";showMe()}
+ if(m.t==="stats"){$("stats").textContent=m.online+" online · "+m.rooms+" rooms"}
+ if(m.t==="room"){$("lobby").classList.add("hidden");$("room").classList.remove("hidden");$("msgs").innerHTML="";muted.clear();
+   members=new Map(m.members.map(x=>[x.id,x]));me=m.me;
+   $("roomTitle").textContent=m.mode==="duo"?"1 : 1":m.mode==="country"?"My country":"Crowd room";
+   renderMembers();sys(m.members.length>1?"You are in. Say hi.":"Waiting for strangers to wander in…")}
+ if(m.t==="join"){members.set(m.member.id,m.member);renderMembers();sys(m.member.nick+" "+flag(m.member.cc)+" joined")}
+ if(m.t==="left"){const x=members.get(m.id);members.delete(m.id);renderMembers();if(x)sys(x.nick+" left")}
+ if(m.t==="msg"){if(muted.has(m.from))return;const who=members.get(m.from);const d=document.createElement("div");
+   d.className="msg"+(m.from===me?" mine":"");d.innerHTML='<div class="who"></div><div class="body"></div>';
+   d.querySelector(".who").textContent=(who?who.nick+" "+flag(who.cc):"stranger");
+   d.querySelector(".body").textContent=m.text;$("msgs").appendChild(d);$("msgs").scrollTop=1e9;$("typing").textContent=""}
+ if(m.t==="typing"){if(muted.has(m.from))return;const who=members.get(m.from);if(!who)return;
+   $("typing").textContent=who.nick+" is typing…";clearTimeout(typingTimer);typingTimer=setTimeout(()=>$("typing").textContent="",2500)}
+ if(m.t==="lobby"){$("room").classList.add("hidden");$("lobby").classList.remove("hidden")}
+}
+function find(){send({t:"find",mode,lang:$("lang").value,tags:[...tags],nick,seed})}
+$("go").onclick=find;
+$("next").onclick=find;
+$("leave").onclick=()=>send({t:"leave"});
+$("composer").onsubmit=e=>{e.preventDefault();const v=$("text").value.trim();if(!v)return;send({t:"msg",text:v});$("text").value=""};
+$("text").oninput=()=>{const n=Date.now();if(n-lastTyping>2000){lastTyping=n;send({t:"typing"})}};
+</script></body></html>`;
+
+const MAX = { crowd: 10, duo: 2, country: 10 };
+const LANGS = new Set(["any", "en", "hi", "as", "bn"]);
+
+export class Rooms {
+  constructor(state, env) {
+    this.state = state;
+    this.sessions = new Map(); // ws -> {id, nick, seed, cc, roomId, mode, lang, tags}
+    this.rooms = new Map();    // id -> {id, mode, lang, tags, cc, members:Set<ws>}
+    this.seq = 0;
+  }
+  async fetch(request) {
+    if (request.headers.get("Upgrade") !== "websocket")
+      return new Response("websocket only", { status: 426 });
+    const url = new URL(request.url);
+    const cc = (request.headers.get("x-strangr-cc") || "").toUpperCase().slice(0, 2);
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    server.accept();
+    const s = { id: "u" + (++this.seq) + Math.random().toString(36).slice(2, 6),
+      nick: "stranger", seed: "x", cc, roomId: null, mode: null, lang: "any", tags: [] };
+    this.sessions.set(server, s);
+    server.addEventListener("message", ev => { try { this.onMessage(server, JSON.parse(ev.data)); } catch {} });
+    const drop = () => this.disconnect(server);
+    server.addEventListener("close", drop);
+    server.addEventListener("error", drop);
+    this.send(server, { t: "hello", id: s.id, cc });
+    this.broadcastStats();
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  send(ws, obj) { try { ws.send(JSON.stringify(obj)); } catch {} }
+  stats() {
+    let chatting = 0;
+    for (const s of this.sessions.values()) if (s.roomId) chatting++;
+    return { t: "stats", online: this.sessions.size, rooms: this.rooms.size, chatting };
+  }
+  broadcastStats() { const st = this.stats(); for (const ws of this.sessions.keys()) this.send(ws, st); }
+  memberOf(s) { return { id: s.id, nick: s.nick, seed: s.seed, cc: s.cc }; }
+  roomMembers(room) { return [...room.members].map(ws => this.memberOf(this.sessions.get(ws))); }
+  compatible(room, s) {
+    if (room.mode !== s.mode) return false;
+    if (room.members.size >= MAX[room.mode]) return false;
+    if (room.mode === "country" && room.cc !== s.cc) return false;
+    if (room.lang !== "any" && s.lang !== "any" && room.lang !== s.lang) return false;
+    if (room.tags.length && s.tags.length && !room.tags.some(t => s.tags.includes(t))) return false;
+    return true;
+  }
+  leaveRoom(ws, notifySelf) {
+    const s = this.sessions.get(ws);
+    if (!s || !s.roomId) return;
+    const room = this.rooms.get(s.roomId);
+    s.roomId = null;
+    if (room) {
+      room.members.delete(ws);
+      for (const other of room.members) this.send(other, { t: "left", id: s.id });
+      if (!room.members.size) this.rooms.delete(room.id);
+    }
+    if (notifySelf) this.send(ws, { t: "lobby" });
+  }
+  find(ws, s) {
+    this.leaveRoom(ws, false);
+    let best = null, bestScore = -1;
+    for (const room of this.rooms.values()) {
+      if (!this.compatible(room, s)) continue;
+      let score = room.members.size * 2;
+      if (s.mode === "crowd") { // prefer rooms where your country is not present yet
+        const ccs = new Set([...room.members].map(w => this.sessions.get(w).cc));
+        if (!ccs.has(s.cc)) score += 5;
+      }
+      if (room.tags.some(t => s.tags.includes(t))) score += 3;
+      if (score > bestScore) { bestScore = score; best = room; }
+    }
+    if (!best) {
+      best = { id: "r" + (++this.seq) + Math.random().toString(36).slice(2, 6),
+        mode: s.mode, lang: s.lang, tags: s.tags, cc: s.cc, members: new Set() };
+      this.rooms.set(best.id, best);
+    }
+    best.members.add(ws);
+    s.roomId = best.id;
+    this.send(ws, { t: "room", id: best.id, mode: best.mode, max: MAX[best.mode],
+      me: s.id, members: this.roomMembers(best) });
+    for (const other of best.members)
+      if (other !== ws) this.send(other, { t: "join", member: this.memberOf(s) });
+    this.broadcastStats();
+  }
+  onMessage(ws, m) {
+    const s = this.sessions.get(ws);
+    if (!s) return;
+    if (m.t === "ping") { this.send(ws, this.stats()); return; }
+    if (m.t === "find") {
+      s.mode = MAX[m.mode] ? m.mode : "crowd";
+      s.lang = LANGS.has(m.lang) ? m.lang : "any";
+      s.tags = Array.isArray(m.tags) ? m.tags.filter(t => typeof t === "string").slice(0, 3) : [];
+      s.nick = String(m.nick || "stranger").slice(0, 24) || "stranger";
+      s.seed = String(m.seed || "x").slice(0, 16);
+      this.find(ws, s);
+      return;
+    }
+    if (m.t === "leave") { this.leaveRoom(ws, true); this.broadcastStats(); return; }
+    if (!s.roomId) return;
+    const room = this.rooms.get(s.roomId);
+    if (!room) return;
+    if (m.t === "msg") {
+      const text = String(m.text || "").slice(0, 500).trim();
+      if (!text) return;
+      for (const other of room.members)
+        this.send(other, { t: "msg", from: s.id, text, ts: Date.now() });
+    } else if (m.t === "typing") {
+      for (const other of room.members)
+        if (other !== ws) this.send(other, { t: "typing", from: s.id });
+    }
+  }
+  disconnect(ws) {
+    if (!this.sessions.has(ws)) return;
+    this.leaveRoom(ws, false);
+    this.sessions.delete(ws);
+    this.broadcastStats();
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/ws") {
+      const cc = (request.cf && request.cf.country) || "";
+      const id = env.ROOMS.idFromName("global");
+      const stub = env.ROOMS.get(id);
+      const headers = new Headers(request.headers);
+      headers.set("x-strangr-cc", cc);
+      return stub.fetch(new Request(request.url, { method: request.method, headers }));
+    }
+    if (url.pathname === "/" || url.pathname === "/index.html")
+      return new Response(HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+    return new Response("not found", { status: 404 });
+  }
+};

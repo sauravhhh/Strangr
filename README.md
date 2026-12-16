@@ -3,7 +3,6 @@
 Anonymous stranger text chat. No sign-up, no message storage.
 
 - Crowd room (up to 10), 1:1, and my-country rooms
-- Language + up to 3 vibe tags for matching
 - Temporary nickname + generated pixel-creature avatar
 - Country flag from Cloudflare `request.cf.country`
 - Typing indicator, tap a member to mute/block locally, Next / Leave

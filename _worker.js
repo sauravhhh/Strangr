@@ -7,13 +7,14 @@ const HTML = `<!doctype html>
 <title>Strangr</title>
 <meta name="description" content="Strangr — drop into a room with strangers. No sign-up.">
 <meta name="theme-color" content="#fafafa">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%237c5cff'/%3E%3Crect x='4' y='6' width='2' height='2' fill='white'/%3E%3Crect x='10' y='6' width='2' height='2' fill='white'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20x%3D%276%27%20y%3D%277%27%20width%3D%2752%27%20height%3D%2740%27%20rx%3D%2713%27%20fill%3D%27%237c5cff%27%2F%3E%3Cpath%20d%3D%27M20%2045l-3%2013%2017-13z%27%20fill%3D%27%237c5cff%27%2F%3E%3Crect%20x%3D%2719%27%20y%3D%2720%27%20width%3D%277%27%20height%3D%277%27%20fill%3D%27%23fff%27%2F%3E%3Crect%20x%3D%2738%27%20y%3D%2720%27%20width%3D%277%27%20height%3D%277%27%20fill%3D%27%23fff%27%2F%3E%3Crect%20x%3D%2726%27%20y%3D%2733%27%20width%3D%274%27%20height%3D%274%27%20fill%3D%27%23fff%27%2F%3E%3Crect%20x%3D%2730%27%20y%3D%2736%27%20width%3D%274%27%20height%3D%274%27%20fill%3D%27%23fff%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%2733%27%20width%3D%274%27%20height%3D%274%27%20fill%3D%27%23fff%27%2F%3E%3C%2Fsvg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20x%3D%276%27%20y%3D%277%27%20width%3D%2752%27%20height%3D%2740%27%20rx%3D%2713%27%20fill%3D%27%237c5cff%27%2F%3E%3Cpath%20d%3D%27M20%2045l-3%2013%2017-13z%27%20fill%3D%27%237c5cff%27%2F%3E%3Crect%20x%3D%2719%27%20y%3D%2720%27%20width%3D%277%27%20height%3D%277%27%20fill%3D%27%23fff%27%2F%3E%3Crect%20x%3D%2738%27%20y%3D%2720%27%20width%3D%277%27%20height%3D%277%27%20fill%3D%27%23fff%27%2F%3E%3Crect%20x%3D%2726%27%20y%3D%2733%27%20width%3D%274%27%20height%3D%274%27%20fill%3D%27%23fff%27%2F%3E%3Crect%20x%3D%2730%27%20y%3D%2736%27%20width%3D%274%27%20height%3D%274%27%20fill%3D%27%23fff%27%2F%3E%3Crect%20x%3D%2734%27%20y%3D%2733%27%20width%3D%274%27%20height%3D%274%27%20fill%3D%27%23fff%27%2F%3E%3C%2Fsvg%3E">
 <style>
 *{box-sizing:border-box;margin:0}html,body{height:100%}
 body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fafafa;color:#17171c;display:flex;flex-direction:column}
 button{font:inherit;cursor:pointer}input,select{font:inherit}
 header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #e7e7ec}
-.logo{width:32px;height:32px;border-radius:9px;background:#7c5cff;color:#fff;display:grid;place-items:center;font-weight:800}
+.logo{display:grid;place-items:center}.logoSvg{display:block}
 h1{font-size:20px;letter-spacing:.2px}.sp{flex:1}
 .pill{font-size:12px;color:#6b6b78;border:1px solid #e0e0e8;border-radius:99px;padding:5px 10px;white-space:nowrap}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#43d17c;margin-right:6px}
@@ -52,7 +53,7 @@ select{width:100%;background:#ffffff;color:#17171c;border:1px solid #e4e4ea;bord
 .send{background:#7c5cff;color:#fff;border:0;border-radius:14px;padding:0 18px;font-weight:700}
 .small{padding:8px 12px;border-radius:10px}
 </style></head><body>
-<header><div class="logo">S</div><h1>Strangr</h1><div class="sp"></div><div class="pill"><span class="dot"></span><span id="stats">connecting</span></div></header>
+<header><div class="logo"><svg class='logoSvg' width='34' height='34' role='img' aria-label='Strangr logo' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='6' y='7' width='52' height='40' rx='13' fill='#7c5cff'/><path d='M20 45l-3 13 17-13z' fill='#7c5cff'/><rect x='19' y='20' width='7' height='7' fill='#fff'/><rect x='38' y='20' width='7' height='7' fill='#fff'/><rect x='26' y='33' width='4' height='4' fill='#fff'/><rect x='30' y='36' width='4' height='4' fill='#fff'/><rect x='34' y='33' width='4' height='4' fill='#fff'/></svg></div><h1>Strangr</h1><div class="sp"></div><div class="pill"><span class="dot"></span><span id="stats">connecting</span></div></header>
 <main>
 <section id="lobby" class="screen">
   <div class="hero">Strangers in.<br><em>Names out.</em></div>
